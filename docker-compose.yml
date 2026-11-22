@@ -1,0 +1,84 @@
+# Tout demarre avec : docker compose up --build
+# Les valeurs par defaut ci-dessous sont des valeurs de DEV uniquement (aucun vrai secret).
+x-env: &env
+  DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://xaalis:xaalis@db:5432/xaalis}
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  KEY_PEPPER: ${KEY_PEPPER:-dev-only-pepper-change-me}
+  JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me}
+  OPERATORS_URL: ${OPERATORS_URL:-http://operators:8100}
+  OPERATORS_CALLBACK_BASE: ${OPERATORS_CALLBACK_BASE:-http://api:8000}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: xaalis
+      POSTGRES_PASSWORD: xaalis
+      POSTGRES_DB: xaalis
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xaalis -d xaalis"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    image: xaalis-app
+    command: ["sh", "-c", "alembic upgrade head"]
+    environment: *env
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+    healthcheck: {disable: true}
+
+  api:
+    build: .
+    image: xaalis-app
+    command: ["uvicorn", "xaalis.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: *env
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  worker:
+    image: xaalis-app
+    command: ["python", "-m", "xaalis.worker"]
+    environment: *env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck: {disable: true}
+
+  operators:
+    image: xaalis-app
+    command: ["uvicorn", "operators_sim.main:app", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      <<: *env
+      PORT: "8100"
+    ports: ["8100:8100"]
+    depends_on: [api]
+
+  merchant-demo:
+    image: xaalis-app
+    command: ["uvicorn", "merchant_demo.main:app", "--host", "0.0.0.0", "--port", "8200"]
+    environment:
+      <<: *env
+      PORT: "8200"
+    ports: ["8200:8200"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
