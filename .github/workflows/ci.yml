@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["projet-*"]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: xaalis
+          POSTGRES_PASSWORD: xaalis
+          POSTGRES_DB: xaalis
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U xaalis" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://xaalis:xaalis@localhost:5432/xaalis
+      KEY_PEPPER: ci-pepper
+      JWT_SECRET: ci-jwt-secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --frozen
+      - name: Lint (ruff)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Typage (mypy strict)
+        run: uv run mypy
+      - name: Migrations
+        run: uv run alembic upgrade head
+      - name: Tests + couverture
+        run: uv run pytest --cov-fail-under=85
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
