@@ -28,6 +28,12 @@ def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:
-    """Dependance FastAPI : une session, un commit si tout va bien, sinon rollback."""
-    async with get_sessionmaker()() as session, session.begin():
+    """Dependance FastAPI : une session par requete.
+
+    Le commit est EXPLICITE dans chaque route (``await session.commit()``) : avec les
+    dependances a ``yield``, le code de sortie s'execute apres l'envoi de la reponse, donc
+    un commit tardif pourrait echouer apres un 201 deja envoye. Sans commit, la fermeture
+    de la session annule (rollback) toute transaction ouverte.
+    """
+    async with get_sessionmaker()() as session:
         yield session

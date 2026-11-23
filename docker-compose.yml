@@ -4,7 +4,7 @@ x-env: &env
   DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://xaalis:xaalis@db:5432/xaalis}
   REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
   KEY_PEPPER: ${KEY_PEPPER:-dev-only-pepper-change-me}
-  JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me}
+  JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789}
   OPERATORS_URL: ${OPERATORS_URL:-http://operators:8100}
   OPERATORS_CALLBACK_BASE: ${OPERATORS_CALLBACK_BASE:-http://api:8000}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
