@@ -39,6 +39,14 @@ def generate_public_key(livemode: bool) -> str:
     return f"pk_{env_name(livemode)}_{secrets.token_urlsafe(18)}"
 
 
+def parse_public_key(token: str) -> bool | None:
+    """Retourne livemode si le jeton a la forme d'une cle publique, sinon None."""
+    for livemode in (False, True):
+        if token.startswith(f"pk_{env_name(livemode)}_") and len(token) > 8:
+            return livemode
+    return None
+
+
 def parse_secret_key(token: str) -> tuple[bool, str] | None:
     """Retourne (livemode, lookup) si le format est valide, sinon None."""
     for livemode in (False, True):

@@ -7,6 +7,10 @@ x-env: &env
   JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789}
   OPERATORS_URL: ${OPERATORS_URL:-http://operators:8100}
   OPERATORS_CALLBACK_BASE: ${OPERATORS_CALLBACK_BASE:-http://api:8000}
+  OPERATOR_SECRET: ${OPERATOR_SECRET:-dev-only-operator-secret-0123456789}
+  DEMO_SECRET_KEY: ${DEMO_SECRET_KEY:-sk_test_de000001_demoKeyNotASecret}
+  DEMO_PUBLISHABLE_KEY: ${DEMO_PUBLISHABLE_KEY:-pk_test_demoPublishableKey}
+  DEMO_WEBHOOK_SECRET: ${DEMO_WEBHOOK_SECRET:-whsec_demoNotASecret}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
 
 services:
@@ -36,7 +40,7 @@ services:
   migrate:
     build: .
     image: xaalis-app
-    command: ["sh", "-c", "alembic upgrade head"]
+    command: ["sh", "-c", "alembic upgrade head && python -m xaalis.seed"]
     environment: *env
     depends_on:
       db: {condition: service_healthy}

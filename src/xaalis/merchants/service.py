@@ -103,3 +103,26 @@ async def rotate_secret_key(session: AsyncSession, merchant_id: str, livemode: b
         IssuedKeys(livemode=livemode, publishable_key=row.public_key, secret_key=secret_key),
         expiry,
     )
+
+
+async def create_live_environment(session: AsyncSession, merchant_id: str) -> IssuedKeys:
+    """Ajoute l'environnement live (cles pk_live_ / sk_live_), totalement etanche du test."""
+    from xaalis.core.errors import ProblemError
+
+    exists = (
+        await session.execute(text("SELECT 1 FROM merchants WHERE id = :m"), {"m": merchant_id})
+    ).first()
+    if exists is None:
+        raise ProblemError(404, "not_found", "Not found", "Marchand introuvable.")
+    public_key = generate_public_key(livemode=True)
+    inserted = await session.execute(
+        text(
+            "INSERT INTO merchant_environments (merchant_id, livemode, public_key) "
+            "VALUES (:m, true, :pk) ON CONFLICT DO NOTHING RETURNING merchant_id"
+        ),
+        {"m": merchant_id, "pk": public_key},
+    )
+    if inserted.first() is None:
+        raise ProblemError(409, "conflict", "Already exists", "L'environnement live existe deja.")
+    secret_key = await _insert_secret_key(session, merchant_id, livemode=True)
+    return IssuedKeys(livemode=True, publishable_key=public_key, secret_key=secret_key)
