@@ -2,6 +2,10 @@
 
 Passerelle de paiement multi-operateurs (projet fintech, ISM).
 
+- **Nom** :MAHAMAT
+- **Prénom** : Nouraldine
+- **Classe** : M2 DATA-IA, ISM Dakar
+
 ## Demarrage en une commande
 
 ```bash
