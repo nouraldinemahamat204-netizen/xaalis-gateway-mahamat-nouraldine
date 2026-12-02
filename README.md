@@ -49,8 +49,8 @@ Voir `.env.example` (aucun secret reel dans le depot).
 - [x] Squelette Docker / CI / Alembic
 - [x] Ledger en partie double (migration + service + tests)
 - [x] Marchands et cles d'API (hachees, rotation 24 h, JWT admin, erreurs RFC 9457)
-- [ ] Intents, machine a etats, idempotence
-- [ ] Operateurs simules, routage, disjoncteur
-- [ ] Webhooks (outbox), remboursements
-- [ ] Rapprochement, T+1, payouts
-- [ ] SSE, GraphQL
+- [x] Intents, machine a etats, idempotence
+- [x] Operateurs simules, routage, disjoncteur
+- [x] Webhooks (outbox), remboursements
+- [x] Rapprochement, T+1, payouts
+- [x] SSE, GraphQL
