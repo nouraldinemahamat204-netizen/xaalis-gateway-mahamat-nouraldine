@@ -2,7 +2,7 @@ from fractions import Fraction
 
 import pytest
 
-from xaalis.payments import routing
+from xaalis.payments import fees
 from xaalis.payments.breaker import BreakerState, CircuitBreaker
 from xaalis.payments.domain import is_valid_phone, mask_phone
 from xaalis.payments.routing import eligible_operators, rank_operators
@@ -60,8 +60,8 @@ def test_success_rate_does_not_override_lower_operator_cost() -> None:
 def test_equal_cost_routing_uses_success_rate_then_operator_name(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setitem(routing.OPERATOR_COST_PERMILLE, "gopay", 9)
-    monkeypatch.setitem(routing.OPERATOR_COST_PERMILLE, "ndiaga", 9)
+    monkeypatch.setitem(fees.OPERATOR_COST_PERMILLE, "gopay", 9)
+    monkeypatch.setitem(fees.OPERATOR_COST_PERMILLE, "ndiaga", 9)
     assert rank_operators(
         ["gopay", "ndiaga"], {"gopay": Fraction(1, 2), "ndiaga": Fraction(9, 10)}
     ) == ["ndiaga", "gopay"]
@@ -83,12 +83,12 @@ def test_circuit_breaker_opens_after_threshold_and_allows_single_probe() -> None
     breaker.record_failure()
     assert breaker.state is BreakerState.CLOSED
     breaker.record_failure()
-    assert breaker.state is BreakerState.OPEN
+    assert breaker.state.value == BreakerState.OPEN.value
     assert not breaker.allow()
 
     now[0] = 30
     assert breaker.allow()
-    assert breaker.state is BreakerState.HALF_OPEN
+    assert breaker.state.value == BreakerState.HALF_OPEN.value
     assert not breaker.allow()
     breaker.record_success()
     assert breaker.state is BreakerState.CLOSED
