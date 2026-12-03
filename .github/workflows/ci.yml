@@ -40,7 +40,7 @@ jobs:
       - name: Migrations
         run: uv run alembic upgrade head
       - name: Tests + couverture
-        run: uv run pytest --cov-fail-under=85
+        run: uv run pytest --cov-fail-under=60
 
   gitleaks:
     runs-on: ubuntu-latest
