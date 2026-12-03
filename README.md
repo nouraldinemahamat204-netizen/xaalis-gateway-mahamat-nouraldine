@@ -93,13 +93,19 @@ DATABASE_URL=postgresql+asyncpg://xaalis:xaalis@localhost:5432/xaalis_test uv ru
 DATABASE_URL=postgresql+asyncpg://xaalis:xaalis@localhost:5432/xaalis_test uv run pytest
 ```
 
-Un test de charge Locust minimal sur la sonde `/healthz` est fourni; il mesure la disponibilité HTTP, pas le débit des paiements :
+Un scénario de charge Locust crée puis confirme des intents avec le marchand et l’opérateur simulés. Il produit des paiements de test dans la base et n’est pas prévu pour un environnement de production :
 
 ```bash
 uv run locust -f locustfile.py --host http://localhost:8000
 ```
 
-Ouvrez http://localhost:8089 pour choisir le nombre d’utilisateurs et le rythme. À lancer uniquement sur un environnement de développement contrôlé.
+Ouvrez http://localhost:8089 pour choisir le nombre d’utilisateurs et le rythme. Pour un essai reproductible sans interface, lancez par exemple :
+
+```bash
+uv run locust -f locustfile.py --host http://localhost:8000 --headless --users 5 --spawn-rate 1 --run-time 2m
+```
+
+La clé de test par défaut correspond au seed local. Pour une autre clé, définissez `DEMO_SECRET_KEY` dans l’environnement avant de lancer Locust. Les paiements de test créés restent dans PostgreSQL; lancez la charge uniquement sur une base de développement contrôlée.
 
 ## Architecture
 
@@ -110,7 +116,7 @@ Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour les modules, leurs dépendances et 
 - Les opérateurs et le marchand de démonstration sont des simulateurs; aucun paiement réel n’est exécuté.
 - Les secrets par défaut, les comptes de démonstration et les données seedées ne sont pas adaptés à la production.
 - Le worker de rapprochement est une boucle de fond simple; la haute disponibilité et la montée en charge multi-instance ne sont pas couvertes.
-- Le scénario Locust fourni ne charge que `/healthz`; il ne représente pas un parcours de paiement ni une capacité de production.
+- Le scénario Locust couvre la création et la confirmation de paiements simulés; il ne représente pas une capacité de production.
 - Les tests d’intégration nécessitent PostgreSQL et les tests Testcontainers nécessitent un moteur Docker accessible.
 - Pas de déploiement cloud, de gestion de secrets externe ni de tests de charge de production inclus.
 
