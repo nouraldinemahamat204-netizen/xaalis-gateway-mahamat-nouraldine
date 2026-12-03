@@ -60,6 +60,12 @@ def test_compare_detects_missing_mismatch_and_duplicate_rows() -> None:
                 "operator_ref_ledger": "op-2",
                 "ledger_amount": 200,
             },
+            {
+                "operator": "gopay",
+                "reference": "pi_6",
+                "operator_ref_ledger": "op-6",
+                "ledger_amount": 600,
+            },
         ],
         schema=LEDGER_SCHEMA,
     )
