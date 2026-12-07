@@ -96,7 +96,8 @@ async def create_refund(
 
     window = (
         await session.execute(
-            text("SELECT now() > :t + interval '30 days' AS expired"), {"t": row["succeeded_at"]}
+            text("SELECT now() > CAST(:t AS timestamptz) + interval '30 days' AS expired"),
+            {"t": row["succeeded_at"]},
         )
     ).scalar_one()
     if window:
