@@ -184,3 +184,11 @@ async def test_reconciliation_settlement_payout_flow(world: World) -> None:
     assert settled.status_code == 200
     health = await world.client.get("/v1/admin/ledger/health", headers=admin_headers())
     assert health.json()["balanced"] is True
+
+
+async def test_reconciliation_path_rejects_invalid_date(world: World) -> None:
+    response = await world.client.get(
+        "/v1/admin/reconciliations/not-a-date", headers=admin_headers()
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == "validation_error"

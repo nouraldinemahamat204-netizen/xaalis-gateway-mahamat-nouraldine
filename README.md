@@ -115,7 +115,7 @@ Contrat d'API (Schemathesis), sur une passerelle et un simulateur déjà démarr
 sh scripts/contract.sh
 ```
 
-Avec les limites de débit par défaut, beaucoup de requêtes recevraient 429 : relevez `RATE_LIMIT_KEY_PER_MINUTE` et `RATE_LIMIT_PAYER_PER_MINUTE` sur l'API testée (voir `.github/workflows/ci.yml`). Le schéma exporté est dans [openapi.json](openapi.json) et la mesure de charge dans [docs/load-test.md](docs/load-test.md).
+Avec les limites de débit par défaut, beaucoup de requêtes recevraient 429 : relevez `RATE_LIMIT_KEY_PER_MINUTE` et `RATE_LIMIT_PAYER_PER_MINUTE` sur l'API testée (voir `.github/workflows/ci.yml`). Le schéma exporté est dans [openapi.json](openapi.json) et la procédure de charge dans [load-test.md](load-test.md).
 
 ## Architecture
 

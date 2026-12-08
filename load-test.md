@@ -6,7 +6,7 @@ Ce guide décrit comment exécuter le scénario Locust fourni dans [`locustfile.
 
 Locust mesure séparément la réponse de `POST /v1/payment-intents` et celle de `POST /v1/payment-intents/{id}/confirm`. La création doit répondre `201` et la confirmation `202`. Les callbacks d’opérateur sont asynchrones; le scénario ne mesure pas le temps complet jusqu’au statut final `succeeded`.
 
-Les utilisateurs Locust partagent le numéro de test `+221771234512`. L’API limite les paiements simultanément en traitement par payeur. Une erreur `429` peut donc signaler une contention induite par ce scénario, et non une saturation générale du serveur. Le profil normal peut également inclure les échecs des opérateurs simulés.
+Le scénario Locust génère un numéro de test pseudo-aléatoire `+22177…` pour chaque intent. Cela réduit la contention due à la limite de paiements simultanés par payeur. Une collision reste possible, et le profil normal peut aussi inclure les échecs des opérateurs simulés.
 
 ## Prérequis et démarrage
 
@@ -63,7 +63,7 @@ mkdir -p results
 
 - **`POST /v1/payment-intents`** : rechercher les réponses `201`, la médiane et le 95e percentile.
 - **`POST /v1/payment-intents/:id/confirm`** : les réponses acceptées sont `202`; elles signifient que le traitement est lancé, pas que le paiement est déjà réussi.
-- **Échecs** : ouvrir l’onglet/rapport des erreurs Locust. Examiner les `429` de contention par payeur et les erreurs issues des opérateurs simulés avant d’interpréter le résultat comme un problème de capacité.
+- **Échecs** : ouvrir l’onglet/rapport des erreurs Locust. Examiner les éventuels `429` et les erreurs issues des opérateurs simulés avant d’interpréter le résultat comme un problème de capacité.
 - **RPS et latence** : préciser le nombre d’utilisateurs, le temps d’exécution et la configuration de la machine lorsque tu présentes une mesure. Ce dépôt ne définit pas de seuil de performance contractuel.
 
 ## Données et remise en état

@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response
@@ -165,18 +165,12 @@ async def post_reconciliation(
     summary="Rapport d'ecarts (JSON, ou CSV avec ?format=csv)",
 )
 async def get_reconciliation(
-    day: str,
+    day: date,
     _admin: Admin,
     session: Session,
     format: Literal["json", "csv"] = "json",  # noqa: A002
 ) -> Response:
-    try:
-        parsed = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=UTC).date()
-    except ValueError:
-        raise ProblemError(
-            422, "validation_error", "Validation error", "Date AAAA-MM-JJ."
-        ) from None
-    report = await recon.get_report(session, parsed)
+    report = await recon.get_report(session, day)
     if report is None:
         raise ProblemError(404, "not_found", "Not found", "Aucun rapprochement pour cette date.")
     if format == "csv":
