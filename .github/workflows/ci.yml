@@ -40,7 +40,20 @@ jobs:
       - name: Migrations
         run: uv run alembic upgrade head
       - name: Tests + couverture
-        run: uv run pytest --cov-fail-under=60
+        run: uv run pytest --cov-fail-under=85
+      - name: Contrat d'API (Schemathesis)
+        env:
+          REDIS_URL: ""
+          OPERATORS_URL: http://localhost:8100
+          OPERATORS_CALLBACK_BASE: http://localhost:8000
+          RATE_LIMIT_KEY_PER_MINUTE: "1000000"
+          RATE_LIMIT_PAYER_PER_MINUTE: "1000000"
+        run: |
+          uv run python -m xaalis.seed
+          uv run uvicorn operators_sim.main:app --port 8100 &
+          uv run uvicorn xaalis.main:app --port 8000 &
+          timeout 60 sh -c 'until curl -sf http://localhost:8000/readyz; do sleep 1; done'
+          sh scripts/contract.sh
 
   gitleaks:
     runs-on: ubuntu-latest

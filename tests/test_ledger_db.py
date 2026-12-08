@@ -1,5 +1,7 @@
 """Tests du ledger contre un vrai PostgreSQL (immuabilite + equilibre differe)."""
 
+from uuid import uuid4
+
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -16,6 +18,7 @@ async def sessionmaker(database_url: str):  # type: ignore[no-untyped-def]
 
 
 async def test_xg16_payment_posts_and_balances(sessionmaker) -> None:  # type: ignore[no-untyped-def]
+    pending = f"merchant_pending:m_{uuid4().hex}"
     async with sessionmaker() as session, session.begin():
         await post_transaction(
             session,
@@ -24,12 +27,12 @@ async def test_xg16_payment_posts_and_balances(sessionmaker) -> None:  # type: i
             livemode=False,
             entries=[
                 Entry("operator_clearing:gopay", 10_000),
-                Entry("merchant_pending:m_t1", -9_820),
+                Entry(pending, -9_820),
                 Entry("xaalis_revenue", -180),
             ],
         )
     async with sessionmaker() as session:
-        assert await balance(session, "merchant_pending:m_t1") == 9_820
+        assert await balance(session, pending) == 9_820
         assert (await health(session))["balanced"] is True
 
 

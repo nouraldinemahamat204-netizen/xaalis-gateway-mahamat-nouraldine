@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 class MerchantCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=100, pattern=r"^[^\x00]*$")
 
 
 class ApiKeysOut(BaseModel):
@@ -137,7 +137,7 @@ class PayoutOut(BaseModel):
 class WebhookEndpointCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    url: str = Field(min_length=8, max_length=2048, pattern=r"^[^\x00\s]+$")
+    url: str = Field(min_length=8, max_length=2048, pattern=r"^https?://[^\x00\s]+$")
     events: list[str] = Field(default_factory=list, max_length=20)
 
     @field_validator("events")
@@ -185,6 +185,13 @@ class ReplayOut(BaseModel):
     status: Literal["queued"] = "queued"
 
 
+def _date_must_be_text(value: object) -> object:
+    """Le contrat annonce une chaine AAAA-MM-JJ : un nombre (timestamp) est refuse."""
+    if value is not None and not isinstance(value, str | Date):
+        raise ValueError("date AAAA-MM-JJ attendue")
+    return value
+
+
 class ReconciliationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -193,11 +200,15 @@ class ReconciliationRequest(BaseModel):
         default=None, description="CSV fournis a la place des releves du simulateur."
     )
 
+    _text_date = field_validator("date", mode="before")(_date_must_be_text)
+
 
 class SettlementRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     date: Date | None = Field(default=None, description="Jour de reglement ; defaut : aujourd'hui.")
+
+    _text_date = field_validator("date", mode="before")(_date_must_be_text)
 
 
 class ReconciliationAccepted(BaseModel):

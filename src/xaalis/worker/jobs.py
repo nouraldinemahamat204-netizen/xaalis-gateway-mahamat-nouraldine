@@ -22,6 +22,10 @@ async def run_daily(sessionmaker: async_sessionmaker[AsyncSession]) -> dict[str,
     yesterday = today - timedelta(days=1)
     result: dict[str, int] = {}
     async with sessionmaker() as session, session.begin():
+        await session.execute(
+            text("DELETE FROM idempotency_keys WHERE created_at < now() - interval '24 hours'")
+        )
+    async with sessionmaker() as session, session.begin():
         exists = (
             await session.execute(
                 text("SELECT 1 FROM reconciliation_runs WHERE run_date = :d"), {"d": yesterday}

@@ -1,6 +1,7 @@
 """Charge de démonstration sur le parcours création puis confirmation d'un paiement test."""
 
 import os
+import random
 from uuid import uuid4
 
 from locust import HttpUser, between, task
@@ -19,10 +20,12 @@ class PaymentFlowUser(HttpUser):
     @task
     def create_and_confirm_payment(self) -> None:
         request_id = uuid4().hex
+        # Un payeur different a chaque fois : sinon les limites XG-13/XG-14 faussent la mesure.
+        phone = f"+22177{random.randint(0, 9_999_999):07d}"  # noqa: S311
         with self.client.post(
             "/v1/payment-intents",
             headers={"Idempotency-Key": f"load-create-{request_id}"},
-            json={"amount": 10_000, "currency": "XOF", "payer_phone": "+221771234512"},
+            json={"amount": 10_000, "currency": "XOF", "payer_phone": phone},
             name="POST /v1/payment-intents",
             catch_response=True,
         ) as response:

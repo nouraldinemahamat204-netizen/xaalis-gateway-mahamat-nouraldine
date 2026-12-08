@@ -13,6 +13,7 @@ from typing import Any
 
 import httpx
 import pytest
+from sqlalchemy import text
 
 from xaalis.core.config import get_settings
 
@@ -68,6 +69,7 @@ class World:
 @pytest.fixture
 async def world(database_url: str) -> AsyncIterator[World]:
     from operators_sim import main as sim_main
+    from xaalis.core.db import get_sessionmaker
     from xaalis.core.ratelimit import get_limiter
     from xaalis.main import app
     from xaalis.payments.breaker import reset_breakers
@@ -75,6 +77,11 @@ async def world(database_url: str) -> AsyncIterator[World]:
     from xaalis.webhooks.delivery import set_http
 
     assert database_url
+    # Base reutilisee en local : les paiements restes en cours bloqueraient le payeur (XG-14).
+    async with get_sessionmaker()() as session, session.begin():
+        await session.execute(
+            text("UPDATE payment_intents SET status = 'expired' WHERE status = 'processing'")
+        )
     get_limiter().reset()
     reset_breakers()
     sim_main.STATE.__init__()  # type: ignore[misc]

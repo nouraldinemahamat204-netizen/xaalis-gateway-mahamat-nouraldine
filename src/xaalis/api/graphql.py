@@ -11,7 +11,7 @@ from fastapi import Depends
 from sqlalchemy import text
 from strawberry.dataloader import DataLoader
 from strawberry.extensions import QueryDepthLimiter
-from strawberry.fastapi import GraphQLRouter
+from strawberry.fastapi import BaseContext, GraphQLRouter
 from strawberry.types import Info
 
 from xaalis.core.auth import Principal, authenticate
@@ -97,7 +97,7 @@ class Revenue:
 
 
 @dataclass
-class GraphContext:
+class GraphContext(BaseContext):
     principal: Principal
     refunds: DataLoader[str, list[RefundType]]
     events: DataLoader[str, list[PaymentEventType]]

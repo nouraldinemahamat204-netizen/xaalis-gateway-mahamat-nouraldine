@@ -107,6 +107,16 @@ uv run locust -f locustfile.py --host http://localhost:8000 --headless --users 5
 
 La clé de test par défaut correspond au seed local. Pour une autre clé, définissez `DEMO_SECRET_KEY` dans l’environnement avant de lancer Locust. Les paiements de test créés restent dans PostgreSQL; lancez la charge uniquement sur une base de développement contrôlée.
 
+Couverture exigée en CI : 85 % (`uv run pytest --cov-fail-under=85`).
+
+Contrat d'API (Schemathesis), sur une passerelle et un simulateur déjà démarrés, avec une base de développement :
+
+```bash
+sh scripts/contract.sh
+```
+
+Avec les limites de débit par défaut, beaucoup de requêtes recevraient 429 : relevez `RATE_LIMIT_KEY_PER_MINUTE` et `RATE_LIMIT_PAYER_PER_MINUTE` sur l'API testée (voir `.github/workflows/ci.yml`). Le schéma exporté est dans [openapi.json](openapi.json) et la mesure de charge dans [docs/load-test.md](docs/load-test.md).
+
 ## Architecture
 
 Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour les modules, leurs dépendances et le flux de paiement.
@@ -129,6 +139,8 @@ Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour les modules, leurs dépendances et 
 - Le scénario Locust couvre la création et la confirmation de paiements simulés; il ne représente pas une capacité de production.
 - Les tests d’intégration nécessitent PostgreSQL et les tests Testcontainers nécessitent un moteur Docker accessible.
 - Pas de déploiement cloud, de gestion de secrets externe ni de tests de charge de production inclus.
+- Les routes signées (remboursement, virement) ne sont couvertes par Schemathesis que jusqu'au refus de signature ; leur logique est testée par pytest.
+- La protection SSRF ne couvre pas le DNS rebinding (voir ADR 0005).
 
 ## État fonctionnel
 

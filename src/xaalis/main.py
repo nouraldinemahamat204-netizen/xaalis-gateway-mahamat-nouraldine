@@ -15,6 +15,7 @@ from xaalis.core.errors import install_error_handlers
 from xaalis.core.logging import configure_logging
 from xaalis.core.metrics import refresh_gauges
 from xaalis.core.middleware import RequestContextMiddleware
+from xaalis.core.openapi import install_openapi
 
 configure_logging(get_settings().log_level)
 
@@ -31,6 +32,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 install_error_handlers(app)
+install_openapi(app)
 app.add_middleware(RequestContextMiddleware)
 for module in (admin, keys, payments, stream, funds, webhooks, operators):
     app.include_router(module.router)

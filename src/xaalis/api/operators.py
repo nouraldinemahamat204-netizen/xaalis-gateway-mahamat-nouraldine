@@ -43,6 +43,13 @@ def parse_callback_body(body: bytes, content_type: str) -> dict[str, str]:
     return {str(k): str(v) for k, v in data.items()}
 
 
+def reject_nul(fields: dict[str, str]) -> dict[str, str]:
+    """PostgreSQL refuse l'octet nul : on repond 422 plutot que 500."""
+    if any("\x00" in key + value for key, value in fields.items()):
+        raise ProblemError(422, "invalid_callback", "Invalid callback", "Caractere interdit.")
+    return fields
+
+
 @router.post(
     "/v1/operators/{operator}/callback",
     response_model=CallbackAck,
@@ -60,7 +67,7 @@ async def operator_callback(
     body = await request.body()
     if not verify_operator_signature(body, signature):
         raise ProblemError(401, "invalid_signature", "Invalid signature", "Signature invalide.")
-    fields = parse_callback_body(body, request.headers.get("content-type", ""))
+    fields = reject_nul(parse_callback_body(body, request.headers.get("content-type", "")))
     outcome = await process_callback(session, operator, fields)
     await session.commit()
     return CallbackAck(status=outcome)
