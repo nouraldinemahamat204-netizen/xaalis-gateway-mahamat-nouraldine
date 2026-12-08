@@ -1,0 +1,2181 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Xaalis Gateway",
+    "summary": "Passerelle de paiement multi-operateurs (mobile money, Senegal)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/admin/merchants": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Post Merchant",
+        "description": "Cree un marchand et renvoie ses cles test (la cle secrete n'est montree qu'une fois).",
+        "operationId": "post_merchant_v1_admin_merchants_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerchantCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Merchants",
+        "operationId": "list_merchants_v1_admin_merchants_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MerchantSummary"
+                  },
+                  "title": "Response List Merchants V1 Admin Merchants Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/merchants/{merchant_id}/live-environment": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Active l'environnement live d'un marchand (cles live, une seule fois)",
+        "operationId": "post_live_environment_v1_admin_merchants__merchant_id__live_environment_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "merchant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_\\-]+$",
+              "title": "Merchant Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeysOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/ledger/health": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Ledger Health",
+        "description": "Invariant XG-16 : somme des ecritures = 0, globalement et par transaction.",
+        "operationId": "ledger_health_v1_admin_ledger_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerHealthOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/reconciliations": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Lance le rapprochement d'une date",
+        "operationId": "post_reconciliation_v1_admin_reconciliations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconciliationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationAccepted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/reconciliations/{day}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Rapport d'ecarts (JSON, ou CSV avec ?format=csv)",
+        "operationId": "get_reconciliation_v1_admin_reconciliations__day__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Day"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string",
+              "default": "json",
+              "title": "Format"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              },
+              "text/csv": {}
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/settlements": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reglement T+1 : pending -> available pour les paiements rapproches",
+        "operationId": "post_settlement_v1_admin_settlements_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/api-keys/rotate": {
+      "post": {
+        "tags": [
+          "api-keys"
+        ],
+        "summary": "Rotate",
+        "description": "Rotation de la cle secrete : l'ancienne reste valide 24 h.",
+        "operationId": "rotate_v1_api_keys_rotate_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotatedKeyOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/payment-intents": {
+      "post": {
+        "tags": [
+          "payment-intents"
+        ],
+        "summary": "Cree un intent (statut created)",
+        "operationId": "create_payment_intent_v1_payment_intents_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "pattern": "^[\\x21-\\x7e]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rejoue la reponse initiale si la meme cle et le meme corps sont renvoyes.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Rejoue la reponse initiale si la meme cle et le meme corps sont renvoyes."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "payment-intents"
+        ],
+        "summary": "Liste paginee par curseur",
+        "operationId": "list_payment_intents_v1_payment_intents_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "created",
+                    "processing",
+                    "succeeded",
+                    "failed",
+                    "canceled",
+                    "expired",
+                    "partially_refunded",
+                    "refunded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Plafonne a 100.",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Plafonne a 100."
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Starting After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-intents/{intent_id}": {
+      "get": {
+        "tags": [
+          "payment-intents"
+        ],
+        "summary": "Detail (sk_ ou pk_)",
+        "operationId": "get_payment_intent_v1_payment_intents__intent_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "intent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_\\-]+$",
+              "title": "Intent Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-intents/{intent_id}/confirm": {
+      "post": {
+        "tags": [
+          "payment-intents"
+        ],
+        "summary": "Lance le paiement chez l'operateur (processing)",
+        "operationId": "confirm_payment_intent_v1_payment_intents__intent_id__confirm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "intent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_\\-]+$",
+              "title": "Intent Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "pattern": "^[\\x21-\\x7e]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rejoue la reponse initiale si la meme cle et le meme corps sont renvoyes.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Rejoue la reponse initiale si la meme cle et le meme corps sont renvoyes."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-intents/{intent_id}/cancel": {
+      "post": {
+        "tags": [
+          "payment-intents"
+        ],
+        "summary": "Cancel Payment Intent",
+        "operationId": "cancel_payment_intent_v1_payment_intents__intent_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "intent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_\\-]+$",
+              "title": "Intent Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-intents/{intent_id}/stream": {
+      "get": {
+        "tags": [
+          "payment-intents"
+        ],
+        "summary": "Flux SSE des changements d'etat (pk_ ou sk_)",
+        "operationId": "stream_payment_intent_v1_payment_intents__intent_id__stream_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "intent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_\\-]+$",
+              "title": "Intent Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {}
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/refunds": {
+      "post": {
+        "tags": [
+          "funds"
+        ],
+        "summary": "Remboursement total ou partiel (sk_ + signature HMAC)",
+        "operationId": "post_refund_v1_refunds_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "pattern": "^[\\x21-\\x7e]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rejoue la reponse initiale si la meme cle et le meme corps sont renvoyes.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Rejoue la reponse initiale si la meme cle et le meme corps sont renvoyes."
+          },
+          {
+            "name": "X-Xaalis-Timestamp",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Xaalis-Timestamp"
+            }
+          },
+          {
+            "name": "X-Xaalis-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Xaalis-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/balance": {
+      "get": {
+        "tags": [
+          "funds"
+        ],
+        "summary": "Get Balance",
+        "operationId": "get_balance_v1_balance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/payouts": {
+      "post": {
+        "tags": [
+          "funds"
+        ],
+        "summary": "Vire tout le solde available (sk_ + signature HMAC)",
+        "operationId": "post_payout_v1_payouts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "pattern": "^[\\x21-\\x7e]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rejoue la reponse initiale si la meme cle et le meme corps sont renvoyes.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Rejoue la reponse initiale si la meme cle et le meme corps sont renvoyes."
+          },
+          {
+            "name": "X-Xaalis-Timestamp",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Xaalis-Timestamp"
+            }
+          },
+          {
+            "name": "X-Xaalis-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Xaalis-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhook-endpoints": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Enregistre une URL (le secret n'est affiche qu'une fois)",
+        "operationId": "create_webhook_endpoint_v1_webhook_endpoints_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookEndpointCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/webhook-events/{event_id}": {
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Detail d'un evenement et de ses livraisons",
+        "operationId": "get_webhook_event_v1_webhook_events__event_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_\\-]+$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEventOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhook-events/{event_id}/replay": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Renvoie un evenement, meme depuis la dead letter",
+        "operationId": "replay_webhook_event_v1_webhook_events__event_id__replay_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_\\-]+$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/operators/{operator}/callback": {
+      "post": {
+        "tags": [
+          "operators"
+        ],
+        "summary": "Callback d'un operateur (signature X-Operator-Signature, JSON ou formulaire)",
+        "operationId": "operator_callback_v1_operators__operator__callback_post",
+        "parameters": [
+          {
+            "name": "operator",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Operator"
+            }
+          },
+          {
+            "name": "X-Operator-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Operator-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallbackAck"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur au format RFC 9457",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiKeysOut": {
+        "properties": {
+          "livemode": {
+            "type": "boolean",
+            "title": "Livemode"
+          },
+          "publishable_key": {
+            "type": "string",
+            "title": "Publishable Key"
+          },
+          "secret_key": {
+            "type": "string",
+            "title": "Secret Key",
+            "description": "Affichee une seule fois."
+          }
+        },
+        "type": "object",
+        "required": [
+          "livemode",
+          "publishable_key",
+          "secret_key"
+        ],
+        "title": "ApiKeysOut"
+      },
+      "BalanceOut": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "balance",
+            "title": "Object",
+            "default": "balance"
+          },
+          "livemode": {
+            "type": "boolean",
+            "title": "Livemode"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "default": "XOF"
+          },
+          "pending": {
+            "type": "integer",
+            "title": "Pending"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          },
+          "paid_out": {
+            "type": "integer",
+            "title": "Paid Out"
+          }
+        },
+        "type": "object",
+        "required": [
+          "livemode",
+          "pending",
+          "available",
+          "paid_out"
+        ],
+        "title": "BalanceOut"
+      },
+      "CallbackAck": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "CallbackAck"
+      },
+      "DiscrepancyOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "operator": {
+            "type": "string",
+            "title": "Operator"
+          },
+          "intent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intent Id"
+          },
+          "operator_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Ref"
+          },
+          "ledger_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Amount"
+          },
+          "statement_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement Amount"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "operator",
+          "intent_id",
+          "operator_ref",
+          "ledger_amount",
+          "statement_amount",
+          "detail"
+        ],
+        "title": "DiscrepancyOut"
+      },
+      "IntentCreate": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "maximum": 2000000.0,
+            "minimum": 100.0,
+            "title": "Amount",
+            "description": "XOF entier (XG-01)."
+          },
+          "currency": {
+            "type": "string",
+            "const": "XOF",
+            "title": "Currency",
+            "description": "Devise unique (XG-02).",
+            "default": "XOF"
+          },
+          "payer_phone": {
+            "type": "string",
+            "pattern": "^\\+2217\\d{8}$",
+            "title": "Payer Phone",
+            "description": "E.164 senegalais (XG-03)."
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "payer_phone"
+        ],
+        "title": "IntentCreate"
+      },
+      "IntentList": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list",
+            "title": "Object",
+            "default": "list"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IntentOut"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "has_more"
+        ],
+        "title": "IntentList"
+      },
+      "IntentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "object": {
+            "type": "string",
+            "const": "payment_intent",
+            "title": "Object",
+            "default": "payment_intent"
+          },
+          "livemode": {
+            "type": "boolean",
+            "title": "Livemode"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "fee": {
+            "type": "integer",
+            "title": "Fee"
+          },
+          "net": {
+            "type": "integer",
+            "title": "Net"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "payer_phone": {
+            "type": "string",
+            "title": "Payer Phone"
+          },
+          "operator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator"
+          },
+          "amount_refunded": {
+            "type": "integer",
+            "title": "Amount Refunded"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Metadata"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "livemode",
+          "amount",
+          "currency",
+          "fee",
+          "net",
+          "status",
+          "payer_phone",
+          "operator",
+          "amount_refunded",
+          "metadata",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "IntentOut"
+      },
+      "LedgerHealthOut": {
+        "properties": {
+          "balanced": {
+            "type": "boolean",
+            "title": "Balanced"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "unbalanced_tx": {
+            "type": "integer",
+            "title": "Unbalanced Tx"
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          },
+          "transactions": {
+            "type": "integer",
+            "title": "Transactions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "balanced",
+          "total",
+          "unbalanced_tx",
+          "entries",
+          "transactions"
+        ],
+        "title": "LedgerHealthOut"
+      },
+      "MerchantCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "MerchantCreate"
+      },
+      "MerchantOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "object": {
+            "type": "string",
+            "const": "merchant",
+            "title": "Object",
+            "default": "merchant"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "api_keys": {
+            "$ref": "#/components/schemas/ApiKeysOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "api_keys"
+        ],
+        "title": "MerchantOut"
+      },
+      "MerchantSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "environments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Environments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "environments"
+        ],
+        "title": "MerchantSummary"
+      },
+      "PayoutOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "object": {
+            "type": "string",
+            "const": "payout",
+            "title": "Object",
+            "default": "payout"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "livemode": {
+            "type": "boolean",
+            "title": "Livemode"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "amount",
+          "currency",
+          "status",
+          "livemode",
+          "created_at"
+        ],
+        "title": "PayoutOut"
+      },
+      "ProblemOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "title": "ProblemOut",
+        "description": "RFC 9457 (application/problem+json) + `code` stable."
+      },
+      "ReconciliationAccepted": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "status"
+        ],
+        "title": "ReconciliationAccepted"
+      },
+      "ReconciliationReport": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "summary": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Summary"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "discrepancies": {
+            "items": {
+              "$ref": "#/components/schemas/DiscrepancyOut"
+            },
+            "type": "array",
+            "title": "Discrepancies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "status",
+          "summary",
+          "error",
+          "discrepancies"
+        ],
+        "title": "ReconciliationReport"
+      },
+      "ReconciliationRequest": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "statements": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statements",
+            "description": "CSV fournis a la place des releves du simulateur."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "title": "ReconciliationRequest"
+      },
+      "RefundCreate": {
+        "properties": {
+          "payment_intent": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_\\-]+$",
+            "title": "Payment Intent"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "payment_intent"
+        ],
+        "title": "RefundCreate"
+      },
+      "RefundOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "object": {
+            "type": "string",
+            "const": "refund",
+            "title": "Object",
+            "default": "refund"
+          },
+          "payment_intent": {
+            "type": "string",
+            "title": "Payment Intent"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "livemode": {
+            "type": "boolean",
+            "title": "Livemode"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "payment_intent",
+          "amount",
+          "currency",
+          "status",
+          "reason",
+          "livemode",
+          "created_at"
+        ],
+        "title": "RefundOut"
+      },
+      "ReplayOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "queued",
+            "title": "Status",
+            "default": "queued"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "ReplayOut"
+      },
+      "RotatedKeyOut": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "api_key",
+            "title": "Object",
+            "default": "api_key"
+          },
+          "livemode": {
+            "type": "boolean",
+            "title": "Livemode"
+          },
+          "publishable_key": {
+            "type": "string",
+            "title": "Publishable Key"
+          },
+          "secret_key": {
+            "type": "string",
+            "title": "Secret Key",
+            "description": "Affichee une seule fois."
+          },
+          "previous_key_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Key Expires At",
+            "description": "L'ancienne cle reste valide jusqu'a cette date (24 h)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "livemode",
+          "publishable_key",
+          "secret_key",
+          "previous_key_expires_at"
+        ],
+        "title": "RotatedKeyOut"
+      },
+      "SettlementOut": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "title": "As Of"
+          },
+          "settled_intents": {
+            "type": "integer",
+            "title": "Settled Intents"
+          },
+          "amount_moved": {
+            "type": "integer",
+            "title": "Amount Moved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of",
+          "settled_intents",
+          "amount_moved"
+        ],
+        "title": "SettlementOut"
+      },
+      "SettlementRequest": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "Jour de reglement ; defaut : aujourd'hui."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SettlementRequest"
+      },
+      "WebhookDeliveryOut": {
+        "properties": {
+          "endpoint_id": {
+            "type": "string",
+            "title": "Endpoint Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "next_attempt_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Next Attempt At"
+          },
+          "last_status_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status Code"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint_id",
+          "status",
+          "attempts",
+          "next_attempt_at",
+          "last_status_code",
+          "last_error"
+        ],
+        "title": "WebhookDeliveryOut"
+      },
+      "WebhookEndpointCreate": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 8,
+            "pattern": "^[^\\x00\\s]+$",
+            "title": "Url"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "WebhookEndpointCreate"
+      },
+      "WebhookEndpointOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "object": {
+            "type": "string",
+            "const": "webhook_endpoint",
+            "title": "Object",
+            "default": "webhook_endpoint"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "livemode": {
+            "type": "boolean",
+            "title": "Livemode"
+          },
+          "secret": {
+            "type": "string",
+            "title": "Secret",
+            "description": "Secret de signature, affiche une seule fois."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "events",
+          "livemode",
+          "secret",
+          "created_at"
+        ],
+        "title": "WebhookEndpointOut"
+      },
+      "WebhookEventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "object": {
+            "type": "string",
+            "const": "event",
+            "title": "Object",
+            "default": "event"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "livemode": {
+            "type": "boolean",
+            "title": "Livemode"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookDeliveryOut"
+            },
+            "type": "array",
+            "title": "Deliveries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "livemode",
+          "created_at",
+          "payload",
+          "deliveries"
+        ],
+        "title": "WebhookEventOut"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

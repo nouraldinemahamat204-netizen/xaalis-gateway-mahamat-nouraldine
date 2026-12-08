@@ -111,6 +111,11 @@ La clé de test par défaut correspond au seed local. Pour une autre clé, défi
 
 Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour les modules, leurs dépendances et le flux de paiement.
 
+## Référence API et test de charge
+
+- Schéma OpenAPI exporté : [openapi.json](openapi.json), aussi servi par l’API à `/openapi.json`.
+- Procédure du test de charge Locust : [load-test.md](load-test.md).
+
 ## Livrables de démonstration
 
 - Vidéo de démonstration (5 minutes maximum) : [voir la vidéo sur Google Drive](https://drive.google.com/file/d/1sb-Xebm-uqgAtXJDXZeLlusv3i2rt4q9/view?usp=sharing).
